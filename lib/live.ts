@@ -281,6 +281,7 @@ function view(request: Row, attempt?: Attempt) {
     recipient: request.recipient, location: "Brazil", amountMinor: request.amount_minor,
     currency: "BRL", status, canPay: request.can_pay, expiresAt: +request.expires_at,
     debit: attempt?.debit ?? null, fee: attempt?.fee ?? null,
+    verifiedTransactionHash: status === "confirmed" || status === "paid" ? attempt?.tx_hash : null,
     receipt: status === "paid" && attempt?.completed_at && attempt.order_id ? {
       reference: attempt.order_id, completedAt: +attempt.completed_at, transactionHash: attempt.tx_hash,
     } : null,

@@ -7,7 +7,8 @@
     "build": "next build",
     "check": "next typegen && tsc --noEmit",
     "start": "next start",
-    "test": "tsx tests/stellar-payment.ts"
+    "test": "tsx tests/stellar-payment.ts",
+    "testnet:check": "tsx --env-file-if-exists=.env.local scripts/testnet.ts"
   },
   "dependencies": {
     "@stellar/freighter-api": "^6.0.1",

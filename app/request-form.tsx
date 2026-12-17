@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { sampleQr } from "../lib/sample";
+
 import { api } from "./transport";
 
 async function decode(file: File) {
@@ -21,7 +21,7 @@ async function decode(file: File) {
   }
 }
 
-export function RequestForm({ qrImage }: { qrImage?: string }) {
+export function RequestForm({ sample }: { sample?: { image: string; payload: string; sandbox: boolean } }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [links, setLinks] = useState<{ payToken: string; statusToken: string }>();
@@ -32,7 +32,7 @@ export function RequestForm({ qrImage }: { qrImage?: string }) {
     setError("");
     try {
       if (file && file.size > 12 * 1024 * 1024) throw new Error("Choose an image under 12 MB.");
-      let qr: string | undefined = sampleQr;
+      let qr: string | undefined = sample?.payload;
       if (file) {
         try {
           qr = await decode(file);
@@ -80,14 +80,14 @@ export function RequestForm({ qrImage }: { qrImage?: string }) {
       </div>
     </> : <>
       <h2>Create a request</h2>
-      <p className="muted">{qrImage ? "Try the R$25.00 sample PIX checkout." : "Choose a fixed-amount PIX checkout QR."}</p>
-      {qrImage && <><div className="qr-panel">
+      <p className="muted">{sample?.sandbox ? "Start with the R$25.00 PIX code published by Gaian for Testnet." : sample ? "Try the R$25.00 sample PIX checkout." : "Choose a fixed-amount PIX checkout QR."}</p>
+      {sample && <><div className="qr-panel">
         {/* This locally generated image is already the size needed by the demo. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt="Sample PIX checkout QR" src={qrImage} width={124} height={124} />
-        <div><strong>Mercado Aurora</strong><span>São Paulo, Brazil</span><b>R$25.00</b><a href={qrImage} download="hometap-pix-sample.png">Download sample QR</a></div>
+        <img alt="Sample PIX checkout QR" src={sample.image} width={124} height={124} />
+        <div><strong>{sample.sandbox ? "Gaian sandbox PIX" : "Mercado Aurora"}</strong><span>{sample.sandbox ? "Stellar Testnet" : "São Paulo, Brazil"}</span><b>R$25.00</b><a href={sample.image} download="hometap-pix-sample.png">Download sample QR</a></div>
       </div>
-      <button className="button primary" disabled={busy} onClick={() => create()}>{busy ? "Reading QR…" : "Use sample QR"} <span aria-hidden="true">↗</span></button></>}
+      <button className="button primary" disabled={busy} onClick={() => create()}>{busy ? "Reading QR…" : sample.sandbox ? "Use Gaian sandbox QR" : "Use sample QR"} <span aria-hidden="true">↗</span></button></>}
       <div className="input-actions">
         <label className="button secondary">Upload QR image<input type="file" accept="image/*" disabled={busy} onChange={e => {
           const file = e.target.files?.[0];

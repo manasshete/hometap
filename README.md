@@ -19,6 +19,8 @@ Demo mode stores requests in local SQLite under `.hometap/`. It simulates the qu
 
 ## Testnet and mainnet
 
+Follow the [Testnet acceptance runbook](docs/testnet-acceptance.md) for the read-only readiness and receipt checks. Record a live pass only after a Freighter-signed Testnet transaction and matching Gaian order are verified.
+
 The live integration is configured for an approved single-payer pilot. Provision a PostgreSQL database and apply [the schema](lib/schema.sql), for example with `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f lib/schema.sql`. Use separate databases and secrets per environment. Store the variables from [.env.example](.env.example) on the server. Create a random payer access code and reconciliation code of at least 32 characters, and a 32-byte Base64 QR encryption key. Distribute the payer access code separately from request links.
 
 1. Select `HOMETAP_MODE=sandbox`. Use Gaian sandbox credentials and an approved Brazilian test payer with a linked Freighter address. Fund that address with testnet XLM for fees and Circle testnet USDC.

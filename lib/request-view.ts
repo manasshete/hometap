@@ -9,6 +9,7 @@ export type RequestView = {
   expiresAt: number;
   debit: string | null;
   fee: string | null;
+  verifiedTransactionHash?: string | null;
   receipt: { reference: string; completedAt: number; transactionHash?: string | null } | null;
 };
 

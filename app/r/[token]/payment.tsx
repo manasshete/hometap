@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { PaymentMode } from "../../../lib/mode";
+import { stellarPassphrases, type PaymentMode } from "../../../lib/mode";
 import { presentation, type RequestView } from "../../../lib/request-view";
 import { api } from "../../transport";
 
@@ -97,8 +97,8 @@ export function Payment({ token, initial, mode }: { token: string; initial: Requ
         const address = await freighter.requestAccess();
         if (address.error || !address.address) throw new Error("Freighter did not grant access.");
         const active = await freighter.getNetwork();
-        const expected = mode === "mainnet" ? "PUBLIC" : "TESTNET";
-        if (active.error || active.network !== expected) throw new Error("Switch Freighter to " + labels.network + " and try again.");
+        const expected = stellarPassphrases[mode === "mainnet" ? "mainnet" : "sandbox"];
+        if (active.error || active.networkPassphrase !== expected) throw new Error("Switch Freighter to " + labels.network + " and try again.");
         setQuote(await api<Quote>(path + "/quote", { code, wallet: address.address }));
         setNow(Date.now());
       }
@@ -143,9 +143,10 @@ export function Payment({ token, initial, mode }: { token: string; initial: Requ
       {request.status === "open" && !request.canPay && <p className="muted">This page updates after the payer approves the request.</p>}
       {progress >= 0 && <ol className="timeline" aria-label="Payment progress">
         {["Payment submitted", "Ledger confirmation", labels.payout].map((label, index) => <li key={label} className={index <= progress ? "reached" : ""}>
-          <span>{label}</span><small>{index > progress ? "Pending" : demo || index === 2 && mode === "sandbox" ? "Simulated" : "Complete"}</small>
+          <span>{label}</span><small>{index > progress ? "Pending" : demo || index === 2 && mode === "sandbox" ? "Simulated" : progress === 0 ? "Checking" : "Complete"}</small>
         </li>)}
       </ol>}
+      {request.verifiedTransactionHash && !request.receipt && <a className="button secondary" href={labels.explorer + request.verifiedTransactionHash} target="_blank" rel="noreferrer">View confirmed Stellar transaction ↗</a>}
       {request.receipt && <Link className="button secondary" href={"/receipt/" + token}>Open receipt ↗</Link>}
       {lag && <p className="error" role="status">Status updates paused. Reconnecting…</p>}
       {error && !request.receipt && <p className="error" role="alert">{error}</p>}
