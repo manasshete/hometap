@@ -1,0 +1,7 @@
+.git
+.next
+.hometap
+node_modules
+.env
+.env.*
+*.tsbuildinfo
